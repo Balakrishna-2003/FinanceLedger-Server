@@ -2,7 +2,7 @@ const express = require("express");
 const admin = require("firebase-admin");
                                       // const bodyParser = require("body-parser");
 const cors = require("cors");
-// const dotenv = require("dotenv");
+require("dotenv").config();
 
 const app = express();
 app.use(express.json());
@@ -10,11 +10,27 @@ app.use(express.json());
 app.use(cors());
 
 const path = require("path");
-const serviceAccount = require(path.join(__dirname, "serviceAccountKey.json"));
+const { log } = require("console");
+// const serviceAccount = require(path.join(__dirname, "serviceAccountKey.json"));
+// console.log(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+// const serviceAccount = JSON.parse(
+//   process.env.FIREBASE_SERVICE_ACCOUNT_KEY
+// );
+
+
+
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
+  credential: admin.credential.cert({
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+  }),
 });
+
+// admin.initializeApp({
+//   credential: admin.credential.cert(serviceAccount),
+// });
  
 const db = admin.firestore();
 
